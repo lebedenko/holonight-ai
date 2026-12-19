@@ -2,8 +2,10 @@
 #include "qml/fakes/provider_controller.h"
 #include "qml/fakes/utility_settings_controller.h"
 
+#include <QColor>
 #include <QDateTime>
 #include <QFile>
+#include <QImage>
 #include <QQmlComponent>
 #include <QQmlContext>
 #include <QQmlEngine>
@@ -34,6 +36,47 @@ void activate(QObject* object, const char* signal) {
   ASSERT_NE(object, nullptr);
   ASSERT_TRUE(QMetaObject::invokeMethod(object, signal));
   QCoreApplication::processEvents();
+}
+
+TEST(RuntimeControls, SelectedProviderChevronUsesHighlightedText) {
+  QQmlEngine engine;
+  engine.addImportPath(QStringLiteral(HOLONIGHT_QML_IMPORT_PATH));
+  QQuickWindow host;
+  host.resize(420, 72);
+  auto delegate = create(engine, QStringLiteral("workspace/ProviderListDelegate.qml"),
+                         {{"providerName", "Fixture"},
+                          {"providerId", "local"},
+                          {"providerType", "unsupported"},
+                          {"providerEnabled", false},
+                          {"isSelected", true}});
+  auto* row = qobject_cast<QQuickItem*>(delegate.get());
+  ASSERT_NE(row, nullptr);
+  row->setParentItem(host.contentItem());
+  row->setSize(host.size());
+  const QColor ink(Qt::magenta);
+  ASSERT_TRUE(QQmlProperty::write(row, "palette.highlightedText", ink));
+  auto* icon = row->property("trailingItem").value<QQuickItem*>();
+  ASSERT_NE(icon, nullptr);
+  host.show();
+  ASSERT_TRUE(QTest::qWaitForWindowExposed(&host));
+  // Check the packaged SVG itself. A missing color-scheme declaration can
+  // leave the rendered path unchanged even when resolvedColor is correct.
+  ASSERT_TRUE(QTest::qWaitFor([&] {
+    const auto frame = host.grabWindow();
+    const auto bounds = icon->mapRectToScene(icon->boundingRect());
+    const auto scale = frame.devicePixelRatio();
+    const auto pixels = frame.copy(QRectF(bounds.topLeft() * scale, bounds.size() * scale).toAlignedRect());
+    for (int y = 0; y < pixels.height(); ++y) {
+      for (int x = 0; x < pixels.width(); ++x) {
+        // The narrow diagonal path has antialiased edges even at its center.
+        const auto pixel = pixels.pixelColor(x, y);
+        if (pixel.red() > 220 && pixel.blue() > 220 && pixel.green() < 35) {
+          return true;
+        }
+      }
+    }
+    return false;
+  }));
 }
 
 TEST(RuntimeControls, ApplicationSurfacesAndBehavior) {

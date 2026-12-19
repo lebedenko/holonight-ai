@@ -19,6 +19,7 @@ HnListDelegate {
     title: root.providerName
     subtitle: root.providerEnabled ? qsTr("Enabled") : qsTr("Disabled")
     subtitlePresentation: HnListDelegate.SingleLine
+    currentItemSelects: false
     checked: root.isSelected
     selectionStyle: HnListDelegate.Outline
     leadingContentAlignment: Qt.AlignVCenter
@@ -35,6 +36,7 @@ HnListDelegate {
             source: "qrc:/HolonightChat/assets/icons/chevron-right.svg"
             rendering: HnIcon.Semantic
             size: 16
+            activeColor: root.contentForeground
             iconState: root.isSelected ? HnIcon.Active : HnIcon.Muted
         }
     }

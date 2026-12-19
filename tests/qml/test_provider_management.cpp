@@ -164,6 +164,13 @@ TEST_F(ProviderManagementQml, DisabledProviderUsesNeutralDisabledStatus) {
   ASSERT_NE(delegate, nullptr);
   EXPECT_EQ(delegate->property("subtitle").toString(), QStringLiteral("Disabled"));
   EXPECT_EQ(delegate->property("status").toInt(), 0);
+  EXPECT_FALSE(delegate->property("currentItemSelects").toBool());
+  delegate->setProperty("isSelected", true);
+  ASSERT_TRUE(delegate->property("selected").toBool());
+  auto* chevron = delegate->property("trailingItem").value<QObject*>();
+  ASSERT_NE(chevron, nullptr);
+  EXPECT_EQ(chevron->property("resolvedColor"), delegate->property("contentForeground"));
+  EXPECT_EQ(delegate->property("subtitle").toString(), QStringLiteral("Disabled"));
 }
 
 TEST_F(ProviderManagementQml, DirtyPromptOffersSaveDiscardAndCancelActions) {
