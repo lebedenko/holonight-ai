@@ -21,7 +21,6 @@ HnListDelegate {
     subtitlePresentation: HnListDelegate.SingleLine
     currentItemSelects: false
     checked: root.isSelected
-    selectionStyle: HnListDelegate.Outline
     leadingContentAlignment: Qt.AlignVCenter
     leadingContent: Component {
         ProviderIcon {
