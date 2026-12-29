@@ -44,11 +44,13 @@ TEST(RuntimeControls, SelectedProviderChevronUsesHighlightedText) {
   QQuickWindow host;
   host.resize(420, 72);
   auto delegate = create(engine, QStringLiteral("workspace/ProviderListDelegate.qml"),
-                         {{"providerName", "Fixture"},
-                          {"providerId", "local"},
-                          {"providerType", "unsupported"},
-                          {"providerEnabled", false},
-                          {"isSelected", true}});
+                         {
+                             {"providerName", "Fixture"},
+                             {"providerId", "local"},
+                             {"providerType", "unsupported"},
+                             {"providerEnabled", false},
+                             {"isSelected", true},
+                         });
   auto* row = qobject_cast<QQuickItem*>(delegate.get());
   ASSERT_NE(row, nullptr);
   row->setParentItem(host.contentItem());
@@ -66,10 +68,10 @@ TEST(RuntimeControls, SelectedProviderChevronUsesHighlightedText) {
     const auto bounds = icon->mapRectToScene(icon->boundingRect());
     const auto scale = frame.devicePixelRatio();
     const auto pixels = frame.copy(QRectF(bounds.topLeft() * scale, bounds.size() * scale).toAlignedRect());
-    for (int y = 0; y < pixels.height(); ++y) {
-      for (int x = 0; x < pixels.width(); ++x) {
+    for (int line = 0; line < pixels.height(); ++line) {
+      for (int column = 0; column < pixels.width(); ++column) {
         // The narrow diagonal path has antialiased edges even at its center.
-        const auto pixel = pixels.pixelColor(x, y);
+        const auto pixel = pixels.pixelColor(column, line);
         if (pixel.red() > 220 && pixel.blue() > 220 && pixel.green() < 35) {
           return true;
         }
